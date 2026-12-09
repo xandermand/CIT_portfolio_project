@@ -3,3 +3,14 @@
 .env
 *.log
 temp
+helloworld/src/style.css
+helloworld/src/main.js
+helloworld/src/counter.js
+helloworld/src/assets/vite.svg
+helloworld/src/assets/javascript.svg
+helloworld/src/assets/hero.png
+helloworld/public/icons.svg
+helloworld/public/favicon.svg
+helloworld/package.json
+helloworld/package-lock.json
+helloworld/index.html
