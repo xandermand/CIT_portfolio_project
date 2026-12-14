@@ -1,6 +1,7 @@
 import { generateSalt, hashPassword} from "../services/passwordmanager.js";
 import { pool } from "../db.js";
 import { Movie, MovieDbo } from "./movies.js";
+import { Person, PersonDbo } from "./people.js"
 
 export interface User{
     user_id: string, username: string, email: string, password: string
@@ -217,6 +218,21 @@ export async function listUserSearches(user_id:string): Promise<Search[]>{
     const {rows} = await pool.query(`
         SELECT user_id, search_text, search_id
         FROM search_history
-        WHERE user_id = $1`,[user_id]);
+        WHERE user_id = $1
+        ORDER BY search_time DESC`,[user_id]);
         return rows;
+}
+
+export async function createUserPersonSearch(user_id:string,search:string): Promise<PersonDbo[]>{
+    const client = await pool.connect();
+    try{
+        await client.query('BEGIN');
+        const {rows} = await client.query(
+            `SELECT nconst, primaryname
+            FROM name_search($1, $2)`, [search, user_id]);
+        await client.query('COMMIT');
+        return rows;
+    } catch (err){
+        await client.query('ROLLBACK'); throw err;
+    } finally {client.release()}
 }

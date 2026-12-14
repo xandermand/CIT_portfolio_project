@@ -1,9 +1,10 @@
 import {pool} from '../db.js'
+import { PersonDbo } from './people.js';
 
 export interface Movie {
     tconst: string; title: string;
     titleType: string; released: string;
-    poster: string;
+    poster: string; rating: number;
 }
 
 export interface MovieDbo {
@@ -13,9 +14,7 @@ export interface MovieDbo {
 export async function findMovie(
     tconst:string): Promise<Movie|undefined>{
         const {rows} = await pool.query<Movie>(
-            `SELECT tconst, primarytitle AS "title", titletype AS "titleType", 
-                    released, poster
-            FROM title_basic WHERE tconst = $1`, [tconst]);
+            `${SELECT_MOVIE} AND tconst = $1`, [tconst]);
         return rows[0];
     }
 
@@ -27,7 +26,17 @@ export async function listMovies(
             return rows
     }
 
+
+export async function listPeople(
+    tconst:string, limit: number, offset:number): Promise<PersonDbo[]>{
+        const {rows} = await pool.query<PersonDbo>(
+            `SELECT name_knownfor.nconst, name_basic.primaryname
+            FROM name_knownfor, name_basic
+            WHERE tconst = $1 LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
+            return rows
+    }
 const SELECT_MOVIE = `
-    SELECT tconst, primarytitle AS "title", titletype AS "titleType", released, poster
-        FROM title_basic`;
+    SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", released, poster, rating
+        FROM title_basic, title_rating
+        WHERE title_basic.tconst = title_rating.tconst AND critic = 'Internet Movie Database'`;
 

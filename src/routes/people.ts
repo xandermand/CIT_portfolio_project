@@ -29,9 +29,22 @@ peopleRouter.get('/:nconst', async (req,res,next)=>{
     try{
         const person = await people.findPerson(req.params.nconst);
         if (person===undefined){
-            return next(CreateError('Movie not found', 404));}
+            return next(CreateError('Person not found', 404));}
         res.json(person);
     } catch (err){
         next(err);
     }
 });
+
+peopleRouter.get('/:nconst/movies', async (req,res,next)=>{
+    try{
+        const {limit,offset} = pageOf(req.query as Record<string,unknown>);
+        const person = await people.findPerson(req.params.nconst);
+        if (person===undefined){
+            return next(CreateError('Person not found', 404));}
+        const movies = await people.listKnownfor(req.params.nconst,limit,offset);
+        res.json(movies);
+    } catch(err){
+        next(err);
+    }
+})

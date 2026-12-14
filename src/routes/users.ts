@@ -187,7 +187,7 @@ usersRouter.patch('/me/ratings/:tconst',authenticator, async (req,res,next)=>{
     }
 })
 
-usersRouter.post('/me/search',authenticator, async (req,res,next)=>{
+usersRouter.post('/me/search/movies',authenticator, async (req,res,next)=>{
     try{    const user = await users.findUser(res.locals.user_id.toString());
     if (user===undefined){
         return next(CreateError('User not found', 404));
@@ -209,5 +209,17 @@ usersRouter.get('/:user_id/searches', async (req,res,next)=>{
         res.json(searches);
     } catch (err){
         next(err);
+    }
+})
+
+usersRouter.post('/me/search/people',authenticator, async (req,res,next)=>{
+    try{ const user = await users.findUser(res.locals.user_id.toString());
+        if (user===undefined){
+            return next(CreateError('User not found', 404));
+        }
+        const people = await users.createUserPersonSearch(res.locals.user_id.toString(),req.body.search);
+        res.status(201).location(`/users/${res.locals.user_id}/searches`).json(people);
+    } catch (err){
+        next(err)
     }
 })
