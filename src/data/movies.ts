@@ -46,5 +46,5 @@ const SELECT_MOVIE = `
     FROM title_basic, title_rating, title_episodes
     WHERE title_basic.tconst = title_rating.tconst AND critic = 'Internet Movie Database'
     AND title_basic.tconst = title_episodes.parenttconst
-    GROUP BY title_basic.tconst`;
+    GROUP BY title_episodes.parenttconst, title_basic.tconst`;
 
