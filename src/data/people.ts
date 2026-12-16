@@ -18,7 +18,8 @@ export async function listPeople(
             birthyear, deathyear, rating, ARRAY_AGG(profession) as "professions"
             FROM name_basic, name_profession
             WHERE name_basic.nconst=name_profession.nconst
-            ORDER BY name_basic.nconst LIMIT $1 OFFSET $2`,
+            ORDER BY name_basic.nconst LIMIT $1 OFFSET $2
+            GROUP BY name_basic.nconst`,
             [limit, offset]);
             return rows
     }
