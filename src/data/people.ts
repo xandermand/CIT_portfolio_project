@@ -12,15 +12,15 @@ export interface PersonDbo{
 }
 
 export async function listPeople(
-    limit:number, offset:number, sorting: string="rating"):Promise<Person[]>{
+    limit:number, offset:number):Promise<Person[]>{
         const {rows} = await pool.query<Person>(
             `SELECT name_basic.nconst, primaryname AS "name",
             birthyear, deathyear, rating, ARRAY_AGG(profession) as "professions"
             FROM name_basic, name_profession
             WHERE name_basic.nconst=name_profession.nconst
             GROUP BY name_basic.nconst
-            ORDER BY name_basic.$3 LIMIT $1 OFFSET $2`,
-            [limit, offset, sorting]);
+            ORDER BY name_basic.rating LIMIT $1 OFFSET $2`,
+            [limit, offset]);
             return rows
     }
 

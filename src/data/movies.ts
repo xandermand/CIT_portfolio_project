@@ -22,10 +22,10 @@ export async function findMovie(
     }
 
 export async function listMovies(
-    limit: number, offset: number, sorting: string="title_rating.rating"): Promise<Movie[]> {
+    limit: number, offset: number): Promise<Movie[]> {
         const {rows } = await pool.query<Movie>(
-            `${SELECT_MOVIE} ORDER BY $3 limit $1 OFFSET $2`,
-            [limit, offset, sorting]);
+            `${SELECT_MOVIE} ORDER BY title_rating.rating limit $1 OFFSET $2`,
+            [limit, offset]);
             return rows
     }
 
@@ -42,9 +42,9 @@ export async function listPeople(
 const SELECT_MOVIE = `
     SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", 
     released, poster, rating, runtimeminutes, plot, boxoffice, language, numvotes,
-    ARRAY_AGG(title_rating.tconst) as "episodes"
+    ARRAY_AGG(title_episodes.tconst) as "episodes"
     FROM title_basic, title_rating, title_episodes
     WHERE title_basic.tconst = title_rating.tconst AND critic = 'Internet Movie Database'
     AND title_basic.tconst = title_episodes.parenttconst
-    GROUP BY title_episodes.parenttconst, title_basic.tconst, title_rating.rating, title_rating.numvotes`;
+    GROUP BY title_episodes.parenttconst;`
 
