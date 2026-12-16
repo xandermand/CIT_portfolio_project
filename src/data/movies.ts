@@ -5,10 +5,13 @@ export interface Movie {
     tconst: string; title: string;
     titleType: string; released: string;
     poster: string; rating: number;
+    runtimeminutes: number; plot:string;
+    boxoffice: string; language: string;
+    numvotes: number; episodes: string[];
 }
 
 export interface MovieDbo {
-    tconst: string, title: string
+    tconst: string, title: string, poster: string
 }
 
 export async function findMovie(
@@ -19,10 +22,10 @@ export async function findMovie(
     }
 
 export async function listMovies(
-    limit: number, offset: number): Promise<Movie[]> {
+    limit: number, offset: number, sorting: string="rating"): Promise<Movie[]> {
         const {rows } = await pool.query<Movie>(
-            `${SELECT_MOVIE} ORDER BY title_basic.tconst limit $1 OFFSET $2`,
-            [limit, offset]);
+            `${SELECT_MOVIE} ORDER BY title_basic.$3 limit $1 OFFSET $2`,
+            [limit, offset, sorting]);
             return rows
     }
 
@@ -37,7 +40,11 @@ export async function listPeople(
             return rows
     }
 const SELECT_MOVIE = `
-    SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", released, poster, rating
-        FROM title_basic, title_rating
-        WHERE title_basic.tconst = title_rating.tconst AND critic = 'Internet Movie Database'`;
+    SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", 
+    released, poster, rating, runtimeminutes, plot, boxoffice, language, numvotes,
+    ARRAY_AGG(title_rating.tconst) as "episodes"
+    FROM title_basic, title_rating, title_episodes
+    WHERE title_basic.tconst = title_rating.tconst AND critic = 'Internet Movie Database'
+    AND title_basic.tconst = title_episodes.parenttconst
+    GROUP BY title_rating.parenttconst`;
 
