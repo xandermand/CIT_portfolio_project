@@ -32,7 +32,8 @@ export async function listPeople(
         const {rows} = await pool.query<PersonDbo>(
             `SELECT name_knownfor.nconst, name_basic.primaryname
             FROM name_knownfor, name_basic
-            WHERE name_knownfor.tconst = $1 LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
+            WHERE name_knownfor.tconst = $1 AND name_knownfor.nconst = name_basic.nconst
+            LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
             return rows
     }
 const SELECT_MOVIE = `
