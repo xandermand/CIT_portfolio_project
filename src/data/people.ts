@@ -19,7 +19,7 @@ export async function listPeople(
             FROM name_basic, name_profession
             WHERE name_basic.nconst=name_profession.nconst
             GROUP BY name_basic.nconst
-            ORDER BY name_basic.rating DESC LIMIT $1 OFFSET $2`,
+            LIMIT $1 OFFSET $2`,
             [limit, offset]);
             return rows
     }
