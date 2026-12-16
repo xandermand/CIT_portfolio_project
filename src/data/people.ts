@@ -19,7 +19,7 @@ export async function listPeople(
             FROM name_basic, name_profession
             WHERE name_basic.nconst=name_profession.nconst
             GROUP BY name_basic.nconst
-            ORDER BY name_basic.rating LIMIT $1 OFFSET $2`,
+            ORDER BY name_basic.rating DESC LIMIT $1 OFFSET $2`,
             [limit, offset]);
             return rows
     }
@@ -40,6 +40,6 @@ export async function listKnownfor(
             `SELECT name_knownfor.tconst, title_basic.primarytitle, title_basic.poster
             FROM name_knownfor, title_basic
             WHERE nconst = $1 AND name_knownfor.tconst = title_basic.tconst
-            ORDER BY title_basic.primarytitle LIMIT $2 OFFSET $3`, [nconst, limit, offset]);
+            ORDER BY title_basic.primarytitle DESC LIMIT $2 OFFSET $3`, [nconst, limit, offset]);
             return rows
 }

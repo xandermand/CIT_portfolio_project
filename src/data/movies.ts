@@ -24,7 +24,7 @@ export async function findMovie(
 export async function listMovies(
     limit: number, offset: number): Promise<Movie[]> {
         const {rows } = await pool.query<Movie>(
-            `${SELECT_MOVIE} ORDER BY title_rating.rating limit $1 OFFSET $2`,
+            `${SELECT_MOVIE} ORDER BY title_rating.rating DESC limit $1 OFFSET $2`,
             [limit, offset]);
             return rows
     }
