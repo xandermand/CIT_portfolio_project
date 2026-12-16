@@ -14,14 +14,14 @@ export interface MovieDbo {
 export async function findMovie(
     tconst:string): Promise<Movie|undefined>{
         const {rows} = await pool.query<Movie>(
-            `${SELECT_MOVIE} AND tconst = $1`, [tconst]);
+            `${SELECT_MOVIE} AND title_basic.tconst = $1`, [tconst]);
         return rows[0];
     }
 
 export async function listMovies(
     limit: number, offset: number): Promise<Movie[]> {
         const {rows } = await pool.query<Movie>(
-            `${SELECT_MOVIE} ORDER BY tconst limit $1 OFFSET $2`,
+            `${SELECT_MOVIE} ORDER BY title_basic.tconst limit $1 OFFSET $2`,
             [limit, offset]);
             return rows
     }
@@ -32,7 +32,7 @@ export async function listPeople(
         const {rows} = await pool.query<PersonDbo>(
             `SELECT name_knownfor.nconst, name_basic.primaryname
             FROM name_knownfor, name_basic
-            WHERE tconst = $1 LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
+            WHERE name_knownfor.tconst = $1 LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
             return rows
     }
 const SELECT_MOVIE = `
