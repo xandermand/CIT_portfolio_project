@@ -29,7 +29,8 @@ export async function findPerson(
             `SELECT name_basic.nconst, primaryname AS "name", 
             birthyear, deathyear, rating, ARRAY_AGG(profession) as "professions"
             FROM name_basic, name_profession
-            WHERE name_basic.nconst = $1 AND name_basic.nconst=name_profession.nconst`, [nconst]);
+            WHERE name_basic.nconst = $1 AND name_basic.nconst=name_profession.nconst
+            GROUP BY name_basic.nconst`, [nconst]);
             return rows[0]
     }
 export async function listKnownfor(
