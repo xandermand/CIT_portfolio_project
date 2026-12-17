@@ -57,6 +57,15 @@ export async function listEpisodes(
             return rows
 }    
 
+export async function movieSearch(
+    search:string, limit:number, offset:number): Promise<MovieDbo[]> {
+        const {rows} = await pool.query<MovieDbo>(
+        `SELECT id, title, poster
+        FROM weighted_search(VARIADIC $1::text[]), title_basic
+        WHERE id = tconst`, [search]);
+        return rows
+    }
+
 const SELECT_MOVIE = `
     SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", 
     released, poster, rating, runtimeminutes, plot, boxoffice, language, numvotes

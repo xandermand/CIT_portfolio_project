@@ -202,8 +202,9 @@ export async function createUserSearch(user_id:string,search:string): Promise<Mo
     try{
         await client.query('BEGIN');
         const {rows} = await client.query(
-            `SELECT id, title
-            FROM weighted_search(VARIADIC $1::text[])`,[search.trim().split(/\s+/)]);
+            `SELECT id, title, poster
+            FROM weighted_search(VARIADIC $1::text[]), title_basic
+            WHERE id = tconst`,[search.trim().split(/\s+/)]);
         await client.query(`
             INSERT INTO search_history ("user_id","search_text")
             VALUES ($1,$2)`,[user_id,search]);
