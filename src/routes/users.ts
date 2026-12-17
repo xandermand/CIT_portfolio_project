@@ -192,7 +192,7 @@ usersRouter.post('/me/search/movies',authenticator, async (req,res,next)=>{
     if (user===undefined){
         return next(CreateError('User not found', 404));
     }
-    const movies = await users.createUserSearch(res.locals.user_id.toString(),req.body.search);
+    const movies = await users.createUserSearch(res.locals.user_id.toString(),req.body.search,req.body.search);
     res.status(201).location(`/users/${res.locals.user_id}/searches`).json(movies);
     } catch (err){
         next(err);
@@ -217,7 +217,7 @@ usersRouter.post('/me/search/people',authenticator, async (req,res,next)=>{
         if (user===undefined){
             return next(CreateError('User not found', 404));
         }
-        const people = await users.createUserPersonSearch(res.locals.user_id.toString(),req.body.search);
+        const people = await users.createUserPersonSearch(res.locals.user_id.toString(),req.body.search,req.body.orderBy);
         res.status(201).location(`/users/${res.locals.user_id}/searches`).json(people);
     } catch (err){
         next(err)
