@@ -62,7 +62,7 @@ export async function movieSearch(
         const {rows} = await pool.query<MovieDbo>(
         `SELECT id, title, poster
         FROM weighted_search(VARIADIC $1::text[]), title_basic
-        WHERE id = tconst`, [search]);
+        WHERE id = tconst`, [search.trim().split(/\s+/)]);
         return rows
     }
 
