@@ -19,6 +19,11 @@ export interface MovieEpisodeDbo{
     season: number, episode: number
 }
 
+export type MovieOrder=
+    | 'rating'
+    | 'release'
+    | 'numvotes';
+
 export async function findMovie(
     tconst:string): Promise<Movie|undefined>{
         const {rows} = await pool.query<Movie>(
@@ -58,11 +63,20 @@ export async function listEpisodes(
 }    
 
 export async function movieSearch(
-    search:string, limit:number, offset:number): Promise<MovieDbo[]> {
+    search:string, limit:number, offset:number, orderBy:MovieOrder = 'rating'): Promise<MovieDbo[]> {
+        const orderOptions: Record<MovieOrder, string>={
+            rating: 'rating DESC',
+            release: 'release DESC',
+            numvotes: 'numvotes DESC'
+        }
+        
         const {rows} = await pool.query<MovieDbo>(
         `SELECT id, title, poster
-        FROM weighted_search(VARIADIC $1::text[]), title_basic
-        WHERE id = tconst`, [search.trim().split(/\s+/)]);
+        FROM weighted_search(VARIADIC $1::text[]), title_basic, title_rating
+        WHERE id = title_basic.tconst AND titletype != 'tvEpisode' 
+        AND id = title_rating.tconst AND title_basic.tconst = title_rating.tconst
+        ORDER BY ${orderOptions[orderBy]}
+        LIMIT $2 OFFSET $3`, [search.trim().split(/\s+/), limit, offset]);
         return rows
     }
 

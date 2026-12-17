@@ -1,7 +1,7 @@
 import { generateSalt, hashPassword} from "../services/passwordmanager.js";
 import { pool } from "../db.js";
-import { Movie, MovieDbo } from "./movies.js";
-import { Person, PersonDbo } from "./people.js"
+import { Movie, MovieDbo, MovieOrder } from "./movies.js";
+import { Person, PersonDbo, PeopleOrder } from "./people.js"
 
 export interface User{
     user_id: string, username: string, email: string, password: string
@@ -197,14 +197,22 @@ export async function updateUserReview(user_id:string, tconst:string,score:numbe
     } finally {client.release()}
 }
 
-export async function createUserSearch(user_id:string,search:string): Promise<MovieDbo[]>{
+export async function createUserSearch(
+    user_id:string,search:string,orderBy:MovieOrder='rating'): Promise<MovieDbo[]>{
     const client = await pool.connect();
     try{
+        const orderOptions: Record<MovieOrder, string>={
+            rating: 'rating DESC',
+            release: 'release DESC',
+            numvotes: 'numvotes DESC'
+        }
         await client.query('BEGIN');
         const {rows} = await client.query(
             `SELECT id, title, poster
             FROM weighted_search(VARIADIC $1::text[]), title_basic
-            WHERE id = tconst`,[search.trim().split(/\s+/)]);
+            WHERE id = title_basic.tconst AND titletype != 'tvEpisode'
+            AND id = title_rating.tconst AND title_basic.tconst = title_rating.tconst
+            ORDER BY ${orderOptions[orderBy]}`,[search.trim().split(/\s+/)]);
         await client.query(`
             INSERT INTO search_history ("user_id","search_text")
             VALUES ($1,$2)`,[user_id,search]);
@@ -224,13 +232,20 @@ export async function listUserSearches(user_id:string): Promise<Search[]>{
         return rows;
 }
 
-export async function createUserPersonSearch(user_id:string,search:string): Promise<PersonDbo[]>{
+export async function createUserPersonSearch(
+    user_id:string,search:string,orderBy:PeopleOrder='name'): Promise<PersonDbo[]>{
     const client = await pool.connect();
     try{
+        const orderOptions: Record<PeopleOrder, string>={
+            name: 'primaryname ASC',
+            birtyear: 'birthyear DESC',
+            rating: 'rating DESC'
+        }
         await client.query('BEGIN');
         const {rows} = await client.query(
             `SELECT nconst, primaryname
-            FROM name_search($1, $2)`, [search, user_id]);
+            FROM name_search($1, $2)
+            ORDER BY ${orderOptions[orderBy]}`, [search, user_id]);
         await client.query('COMMIT');
         return rows;
     } catch (err){

@@ -11,6 +11,11 @@ export interface PersonDbo{
     nconst: string, name: string
 }
 
+export type PeopleOrder=
+    | 'name'
+    | 'birtyear'
+    | 'rating';
+
 export async function listPeople(
     limit:number, offset:number):Promise<Person[]>{
         const {rows} = await pool.query<Person>(
