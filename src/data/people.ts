@@ -37,7 +37,7 @@ export async function findPerson(
 export async function listKnownfor(
     nconst:string, limit:number, offset:number):Promise<MovieDbo[]>{
         const {rows} = await await pool.query<MovieDbo>(
-            `SELECT name_knownfor.tconst, title_basic.primarytitle, title_basic.poster
+            `SELECT name_knownfor.tconst, title_basic.primarytitle AS "title", title_basic.poster
             FROM name_knownfor, title_basic
             WHERE nconst = $1 AND name_knownfor.tconst = title_basic.tconst
             ORDER BY title_basic.primarytitle DESC LIMIT $2 OFFSET $3`, [nconst, limit, offset]);

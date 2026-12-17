@@ -39,6 +39,18 @@ export async function listPeople(
             LIMIT $2 OFFSET $3`, [tconst,limit,offset]);
             return rows
     }
+
+export async function listEpisodes(
+    tconst:string, limit:number, offset:number): Promise<MovieDbo[]> {
+        const {rows} = await pool.query<MovieDbo>(
+            `SELECT title_episodes.tconst, title_basic.primarytitle AS "title", title_basic.poster
+            FROM title_basic, title_episodes
+            WHERE title_basic.tconst = title_episodes.parenttconst AND title_episodes.parenttconst = $1
+            ORDER BY title_episodes.seasonnumber, title_episodes.episodenumber
+            LIMIT $2 OFFSET $3`, [tconst, limit, offset]);
+            return rows
+}    
+
 const SELECT_MOVIE = `
     SELECT title_basic.tconst, primarytitle AS "title", titletype AS "titleType", 
     released, poster, rating, runtimeminutes, plot, boxoffice, language, numvotes

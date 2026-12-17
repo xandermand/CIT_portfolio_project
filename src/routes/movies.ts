@@ -52,3 +52,17 @@ moviesRouter.get('/:tconst/people', async (req,res,next)=>{
     next(err);
 }
 });
+
+moviesRouter.get('/:tconst/episodes', async (req,res,next)=>{
+    try{
+        const {limit,offset} =pageOf(req.query as Record<string,unknown>);
+        const movie = await movies.findMovie(req.params.tconst);
+        if (movie===undefined){
+            return next(CreateError('Movie not found', 404));
+        }
+        const episodes = await movies.listEpisodes(req.params.tconst, limit, offset);
+        res.json(episodes);
+    } catch(err){
+        next(err);
+    }
+})
