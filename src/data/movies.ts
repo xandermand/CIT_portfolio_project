@@ -48,7 +48,7 @@ export async function listPeople(
 export async function listEpisodes(
     tconst:string, limit:number, offset:number): Promise<MovieEpisodeDbo[]> {
         const {rows} = await pool.query<MovieEpisodeDbo>(
-            `SELECT title_episodes.tconst, title_basic.primarytitle AS "title", title_basic.poster
+            `SELECT title_episodes.tconst, title_basic.primarytitle AS "title", title_basic.poster,
             title_episodes.seasonnumber AS "season", title_episodes.episodenumber AS "episode"
             FROM title_basic, title_episodes
             WHERE title_basic.tconst = title_episodes.parenttconst AND title_episodes.parenttconst = $1
