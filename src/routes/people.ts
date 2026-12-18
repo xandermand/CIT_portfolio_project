@@ -19,7 +19,7 @@ function pageOf(query: Record<string, unknown>): { limit: number; offset: number
 peopleRouter.get('/', async (req,res,next)=>{
     try{
         const {limit,offset} = pageOf(req.query as Record<string,unknown>);
-        res.json(await people.listPeople(limit,offset));
+        res.json(await people.listPeople(limit,offset,req.query.orderBy as people.PeopleOrder));
     } catch (err){
         next(err)
     }

@@ -21,7 +21,7 @@ function pageOf(query: Record<string, unknown>): { limit: number; offset: number
 moviesRouter.get('/', async (req,res,next)=>{
     try{
         const {limit,offset} = pageOf(req.query as Record<string,unknown>);
-        res.json(await movies.listMovies(limit, offset));
+        res.json(await movies.listMovies(limit, offset,req.query.orderBy as movies.MovieOrder));
     } catch (err){
         next(err);
     }

@@ -17,13 +17,19 @@ export type PeopleOrder=
     | 'rating';
 
 export async function listPeople(
-    limit:number, offset:number):Promise<Person[]>{
+    limit:number, offset:number, orderBy:PeopleOrder='rating'):Promise<Person[]>{
+        const orderOptions: Record<PeopleOrder, string>={
+            name: 'name_basic.primaryname ASC',
+            birtyear: 'name_basic.birthyear DESC',
+            rating: 'name_basic.rating DESC'
+        }
         const {rows} = await pool.query<Person>(
             `SELECT name_basic.nconst, primaryname AS "name",
             birthyear, deathyear, rating, ARRAY_AGG(profession) as "professions"
             FROM name_basic, name_profession
             WHERE name_basic.nconst=name_profession.nconst
             GROUP BY name_basic.nconst
+            ORDER BY ${orderOptions[orderBy]}
             LIMIT $1 OFFSET $2`,
             [limit, offset]);
             return rows
