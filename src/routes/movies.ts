@@ -30,7 +30,7 @@ moviesRouter.get('/', async (req,res,next)=>{
 moviesRouter.get('/search', async (req,res,next)=>{
     try{
         const {limit,offset} =pageOf(req.query as Record<string,unknown>);
-        const search = await movies.movieSearch(req.body.search, limit, offset, req.body.orderBy);
+        const search = await movies.movieSearch(String(req.query.q ?? ''), limit, offset, req.query.orderBy as movies.MovieOrder );
         res.json(search);
     } catch(err){
         next(err);

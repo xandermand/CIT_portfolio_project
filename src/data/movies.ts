@@ -66,7 +66,7 @@ export async function movieSearch(
     search:string, limit:number, offset:number, orderBy:MovieOrder = 'rating'): Promise<MovieDbo[]> {
         const orderOptions: Record<MovieOrder, string>={
             rating: 'rating DESC',
-            release: 'release DESC',
+            release: 'title_basic.released DESC NULLS LAST',
             numvotes: 'numvotes DESC'
         }
         
