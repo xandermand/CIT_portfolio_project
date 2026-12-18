@@ -36,7 +36,7 @@ export async function listMovies(
         const orderOptions: Record<MovieOrder, string>={
             rating: 'rating DESC',
             release: 'title_basic.released DESC NULLS LAST',
-            numvotes: 'numvotes DESC'
+            numvotes: 'numvotes DESC NULLS LAST'
         }
         const {rows } = await pool.query<Movie>(
             `${SELECT_MOVIE} ORDER BY ${orderOptions[orderBy]} limit $1 OFFSET $2`,
